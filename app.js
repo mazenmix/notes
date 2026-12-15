@@ -193,8 +193,14 @@
   let draggingFolder=null,draggedItem=null,dragTarget=null,dragHoverTimer=null;
   const compactLayout=window.matchMedia('(max-width:1100px), (any-pointer:coarse) and (max-width:1500px)');
   const isIosLayout=()=>compactLayout.matches;
-  let iosScreen='folders',iosFolder='Inbox',iosEditMode=false,iosSearchTerm='';
-  let desktopFolder=(typeof ui.desktopFolder==='string'&&(ui.desktopFolder==='all'||ui.desktopFolder==='star'||ui.desktopFolder==='trash'||ui.desktopFolder==='Inbox'||state.folders.includes(ui.desktopFolder)))?ui.desktopFolder:'all',desktopSearch='';
+  const validNavigationFolder=folder=>['all','star','trash','Inbox'].includes(folder)||state.folders.includes(folder);
+  let iosFolder=validNavigationFolder(ui.iosFolder)?ui.iosFolder:'Inbox';
+  let iosScreen=['folders','list','editor'].includes(ui.iosScreen)?ui.iosScreen:'folders';
+  if(iosScreen==='editor'&&(!tabExists(ui.activeTab)||isFolderTab(ui.activeTab)))iosScreen='list';
+  let iosEditMode=false,iosSearchTerm=typeof ui.iosSearchTerm==='string'?ui.iosSearchTerm:'';
+  let renderedTab=null;
+  let scrollSnapshot=ui.scrollSnapshot;
+  let desktopFolder=(typeof ui.desktopFolder==='string'&&(ui.desktopFolder==='all'||ui.desktopFolder==='star'||ui.desktopFolder==='trash'||ui.desktopFolder==='Inbox'||state.folders.includes(ui.desktopFolder)))?ui.desktopFolder:'all',desktopSearch=typeof ui.desktopSearch==='string'?ui.desktopSearch:'';
   let iosExpanded=new Set(Array.isArray(ui.iosExpanded)?ui.iosExpanded:[]);
   let autoCorrect=localStorage.getItem(AUTOCORRECT)!=='off';
   let lastClosedTab=typeof ui.lastClosedTab==='string'?ui.lastClosedTab:null;
@@ -265,7 +271,7 @@
   }
   const linkIds=n=>n?[...new Set(Array.from((()=>{const div=document.createElement('div');div.innerHTML=safeHtml(n.html);return div;})().querySelectorAll('a[data-note-id]')).map(a=>a.dataset.noteId).filter(id=>findNote(id)&&!findNote(id).deleted))]:[];
   const backlinks=n=>n?visible().filter(other=>other.id!==n.id&&linkIds(other).includes(n.id)):[];
-  function saveUi(){localStorage.setItem(VIEW,JSON.stringify({tabs,selected,activeTab,notesCollapsed,collapsedGroups:[...collapsedGroups],expandedNotes:[...expandedNotes],showAllGroups:[...showAllGroups],pinnedFolders,collapsedPinnedFolders:[...collapsedPinnedFolders],iosExpanded:[...iosExpanded],desktopFolder,lastClosedTab}));}
+  function saveUi(){localStorage.setItem(VIEW,JSON.stringify({tabs,selected,activeTab,notesCollapsed,collapsedGroups:[...collapsedGroups],expandedNotes:[...expandedNotes],showAllGroups:[...showAllGroups],pinnedFolders,collapsedPinnedFolders:[...collapsedPinnedFolders],iosExpanded:[...iosExpanded],desktopFolder,desktopSearch,iosFolder,iosScreen,iosSearchTerm,scrollSnapshot,lastClosedTab}));}
   function persist(remote=true){
     pristine=false;
     state.updatedAt=stamp();
@@ -695,6 +701,9 @@
   }
   function renderEditor(){
     flushEditorInput();
+    const scroller=$('editor-scroll');
+    const scrollTop=activeTab===renderedTab?scroller.scrollTop:0;
+    renderedTab=activeTab;
     const isFolder=isFolderTab(activeTab);
     $('folder-view').hidden=!isFolder;
     document.querySelector('.editor-content').hidden=isFolder;
@@ -703,7 +712,7 @@
       $('breadcrumb').textContent='Folders / '+folderLabel(name);
       $('mobile-title').innerHTML=esc(folderLabel(name))+' '+icon('chevron');
       if(!isIosLayout())$('folder-view').hidden=true;
-      $('editor-scroll').scrollTop=0;return;}
+      scroller.scrollTop=scrollTop;return;}
     const n=current();
     $('note-title').disabled=!n;
     $('rich-editor').contentEditable=n?'true':'false';
@@ -713,7 +722,7 @@
     $('mobile-title').innerHTML=esc(n?.title||'All notes')+' '+icon('chevron');
     $('breadcrumb').innerHTML=n?esc(folderLabel(n.folder))+' <span> / </span> '+esc(n.title):'Your notes';
     updateSummary();
-    $('editor-scroll').scrollTop=0;
+    scroller.scrollTop=scrollTop;
   }
   function renderAll(){
     tabs=tabs.filter(tabExists);
@@ -2744,8 +2753,33 @@
     compactLayout.addEventListener('change',()=>{renderIos();renderDesktopNotes();});
     phoneLayout.addEventListener('change',renderIos);
   }
+  function navigationScrollers(){
+    return [
+      $('editor-scroll'),
+      document.querySelector('.desktop-notes-scroll'),
+      document.querySelector('.ios-folders-scroll'),
+      document.querySelector('.ios-notes-scroll')
+    ];
+  }
+  function saveNavigation(){
+    flushEditorInput();
+    scrollSnapshot={
+      tab:activeTab,
+      positions:navigationScrollers().map(element=>element?.scrollTop||0)
+    };
+    try{saveUi();}catch(e){console.warn('Could not save the current view',e);}
+  }
   function init(){
     applyTheme();renderAll();
+    $('desktop-note-search').value=desktopSearch;
+    $('ios-search').value=iosSearchTerm;
+    if(Array.isArray(scrollSnapshot?.positions)){
+      navigationScrollers().forEach((element,index)=>{
+        if(element&&(index!==0||activeTab===scrollSnapshot.tab)){
+          element.scrollTop=Math.max(0,Number(scrollSnapshot.positions[index])||0);
+        }
+      });
+    }
     bindIosNavigation();bindDesktopNavigation();
     bindDelegation();bindRichText();
     $('new-note').addEventListener('click',()=>newNote());
@@ -2803,10 +2837,10 @@
     });
     window.addEventListener('focus',()=>{if(ownerActive&&!dirty&&!isEditing)pullCloud();});
     document.addEventListener('visibilitychange',()=>{
-      if(document.hidden)flushEditorInput();
+      if(document.hidden)saveNavigation();
       else if(ownerActive&&!dirty&&!isEditing)pullCloud();
     });
-    window.addEventListener('pagehide',flushEditorInput);
+    window.addEventListener('pagehide',saveNavigation);
     setInterval(()=>{if(ownerActive&&!document.hidden&&!isEditing){if(dirty)pushCloud();else pullCloud();}},12000);
     setInterval(()=>{if(current())updateSummary();updateCloudUI();},30000);
     checkSession();

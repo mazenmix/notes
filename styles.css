@@ -1927,7 +1927,7 @@ body[data-ios-layout="true"] :is(.ios-folders-screen,.ios-notes-screen,.mobile-n
   display:block; position:static; width:18px; height:18px; margin:0; transform:none;
   fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round;
 }
-#writing-controls .format-style > svg {width:21px; height:21px}
+#writing-controls .format-style > svg {width:18px; height:18px}
 #writing-controls .format-btn .ink-indicator {stroke:var(--blue)}
 #writing-controls .format-btn .marker-indicator {stroke:#e7bd54}
 #writing-controls .format-btn:is(:hover,[aria-expanded="true"]) {
@@ -1939,7 +1939,7 @@ body[data-ios-layout="true"] :is(.ios-folders-screen,.ios-notes-screen,.mobile-n
 #writing-controls .toolbar-select-wrap::after {
   content:""; position:absolute; inset-inline-end:11px; top:50%;
   width:6px; height:6px; border:solid var(--palette-muted,var(--muted));
-  border-width:0 1.5px 1.5px 0; transform:translateY(-65%) rotate(45deg); pointer-events:none;
+  border-width:0 1.5px 1.5px 0; transform:translateY(-50%) rotate(45deg); pointer-events:none;
 }
 #writing-controls #writing-font {
   appearance:none; width:clamp(124px,18vw,163px); height:var(--format-height); min-width:0;
