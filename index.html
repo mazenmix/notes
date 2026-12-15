@@ -117,29 +117,30 @@
       </div>
       <div class="writing-controls" id="writing-controls" role="toolbar" aria-label="Text formatting">
         <div class="format-group" role="group" aria-label="Text emphasis">
-          <button id="style-picker" class="format-btn format-style" type="button" title="Text styles" aria-label="Text styles" aria-controls="style-menu" aria-expanded="false"><span class="style-symbol">Aa</span><svg><use href="#i-chevron"/></svg></button>
-          <button class="format-btn strong" data-command="bold" title="Bold" aria-label="Bold"><strong>B</strong></button>
-          <button class="format-btn italic" data-command="italic" title="Italic" aria-label="Italic"><em>I</em></button>
-          <button class="format-btn" data-command="underline" title="Underline" aria-label="Underline"><u>U</u></button>
+          <button id="style-picker" class="format-btn format-style" type="button" title="Text styles" aria-label="Text styles" aria-controls="style-menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m2 16 4-9 4 9M3.5 13h5M12 12a3 3 0 1 1 6 0v4m0-4a3 3 0 1 0-3 3m5-4 1.5 1.5L23 11"/></svg></button>
+          <button class="format-btn strong" data-command="bold" title="Bold" aria-label="Bold"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 5h6a3.5 3.5 0 0 1 0 7H7m0-7v14h7a3.5 3.5 0 0 0 0-7h-1"/></svg></button>
+          <button class="format-btn italic" data-command="italic" title="Italic" aria-label="Italic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 5h8M6 19h8m1-14-6 14"/></svg></button>
+          <button class="format-btn" data-command="underline" title="Underline" aria-label="Underline"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 5v7a5 5 0 0 0 10 0V5M5 21h14"/></svg></button>
         </div>
         <div class="format-group" role="group" aria-label="Lists and links">
           <button class="format-btn" data-command="insertUnorderedList" title="Bulleted list" aria-label="Bulleted list"><svg><use href="#i-list"/></svg></button>
-          <button class="format-btn list-number" data-command="insertOrderedList" title="Numbered list" aria-label="Numbered list">1.</button>
+          <button class="format-btn list-number" data-command="insertOrderedList" title="Numbered list" aria-label="Numbered list"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m4 12 2-1v7m-2 0h4m4-1h8m-8-5h8m-8-5h8"/></svg></button>
           <button class="format-btn" data-command="checklist" title="Checklist" aria-label="Checklist"><svg><use href="#i-check"/></svg></button>
           <button class="format-btn" data-command="createLink" title="Insert link" aria-label="Insert link"><svg><use href="#i-link"/></svg></button>
         </div>
         <div class="format-group" role="group" aria-label="Insert">
-          <button type="button" class="format-btn extra-tool" id="attach-file" title="Attach image, PDF or file" aria-label="Attach file">📎</button>
+          <button type="button" class="format-btn extra-tool" id="attach-file" title="Attach image, PDF or file" aria-label="Attach file"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 12.5 14.5 6a3 3 0 0 1 4.2 4.2l-7.5 7.5a4 4 0 0 1-5.7-5.7l7-7m-5 9 7-7a1.2 1.2 0 0 1 1.7 1.7l-6.5 6.5"/></svg></button>
           <input id="attachment-input" type="file" multiple hidden accept="image/*,.pdf,.txt,.csv,.doc,.docx,.xls,.xlsx,.zip,.json,.js,.py,.html,.css,.md,*/*" />
-          <button type="button" class="format-btn extra-tool" id="insert-table" title="Insert editable table" aria-label="Insert table"><svg><use href="#i-list"/></svg><span class="tool-mini-grid" aria-hidden="true">▦</span></button>
-          <button type="button" class="format-btn extra-tool code-tool" id="insert-code" title="Insert syntax-highlighted code block" aria-label="Insert code block">&lt;/&gt;</button>
+          <button type="button" class="format-btn extra-tool" id="insert-table" title="Insert editable table" aria-label="Insert table"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16v14H4zM4 10h16M4 14.5h16M10 5v14M15 5v14"/></svg></button>
+          <button type="button" class="format-btn extra-tool code-tool" id="insert-code" title="Insert syntax-highlighted code block" aria-label="Insert code block"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m8 8-4 4 4 4m8-8 4 4-4 4M14 6l-4 12"/></svg></button>
         </div>
         <div class="format-group" role="group" aria-label="Color">
-          <button class="format-btn paint-button paint-ink" id="text-color-picker" type="button" title="Text color · 10 colors" aria-label="Text color" aria-expanded="false"><span class="paint-letter">A</span><span class="paint-underline"></span></button>
-          <button class="format-btn paint-button paint-marker" id="highlight-picker" type="button" title="Highlight · 10 colors" aria-label="Highlight text" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 18 3.1-3.1m1.2-1.2 7.9-7.9a2 2 0 0 1 2.8 0l.4.4a2 2 0 0 1 0 2.8l-7.9 7.9-3.2 1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M3 21h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="marker-underline"></span></button>
+          <button class="format-btn paint-button paint-ink" id="text-color-picker" type="button" title="Text color · 10 colors" aria-label="Text color" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m7 15 5-10 5 10M9 12h6"/><path class="ink-indicator" d="M5 19h14"/></svg></button>
+          <button class="format-btn paint-button paint-marker" id="highlight-picker" type="button" title="Highlight · 10 colors" aria-label="Highlight text" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m7 12 7.5-7.5 4 4L11 16H7v-4zm5 0 3 3"/><path class="marker-indicator" d="M5 19h14"/></svg></button>
         </div>
         <div class="format-group format-type-group" role="group" aria-label="Font and size">
           <label class="toolbar-select-wrap" for="writing-font"><span class="sr-only">Writing font</span><select id="writing-font" title="Writing font" aria-label="Writing font">
+              <button type="button" class="font-selected"><selectedcontent></selectedcontent></button>
             <option value="system">System</option><option value="obsidian">Inter</option>
             <option value="arial">Arial</option><option value="calibri">Calibri</option>
             <option value="reading">Georgia</option><option value="times">Times New Roman</option>

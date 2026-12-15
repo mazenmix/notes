@@ -1917,25 +1917,32 @@ body[data-ios-layout="true"] :is(.ios-folders-screen,.ios-notes-screen,.mobile-n
   border-radius:11px; background:var(--palette-panel,var(--panel));
 }
 #writing-controls .format-btn {
-  flex:0 0 auto; width:34px; min-width:34px; height:34px;
+  display:grid; place-items:center; position:static; flex:0 0 auto;
+  width:34px; min-width:34px; height:var(--format-height); padding:0; margin:0;
   border:0; border-radius:8px; background:transparent; color:var(--palette-text,var(--ink));
+  line-height:1;
 }
-#writing-controls .format-style {width:48px; gap:4px}
-#writing-controls .code-tool {width:38px; letter-spacing:0}
+#writing-controls {--format-height:36px}
+#writing-controls .format-btn > svg {
+  display:block; position:static; width:18px; height:18px; margin:0; transform:none;
+  fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round;
+}
+#writing-controls .format-style > svg {width:21px; height:21px}
+#writing-controls .format-btn .ink-indicator {stroke:var(--blue)}
+#writing-controls .format-btn .marker-indicator {stroke:#e7bd54}
 #writing-controls .format-btn:is(:hover,[aria-expanded="true"]) {
   background:var(--palette-hover,var(--hover)); color:var(--palette-text,var(--ink));
 }
 #writing-controls .format-btn[aria-expanded="true"] svg {color:var(--blue)}
-#writing-controls .paint-underline,#writing-controls .marker-underline {width:16px}
 #writing-controls .format-type-group {gap:5px; max-width:100%}
 #writing-controls .toolbar-select-wrap {position:relative; min-width:0}
 #writing-controls .toolbar-select-wrap::after {
-  content:""; position:absolute; inset-inline-end:11px; top:calc(50% - 4px);
+  content:""; position:absolute; inset-inline-end:11px; top:50%;
   width:6px; height:6px; border:solid var(--palette-muted,var(--muted));
-  border-width:0 1.5px 1.5px 0; transform:rotate(45deg); pointer-events:none;
+  border-width:0 1.5px 1.5px 0; transform:translateY(-65%) rotate(45deg); pointer-events:none;
 }
 #writing-controls #writing-font {
-  appearance:none; width:clamp(124px,18vw,163px); height:34px; min-width:0;
+  appearance:none; width:clamp(124px,18vw,163px); height:var(--format-height); min-width:0;
   padding:0 25px 0 10px; border:0; border-radius:8px;
   background:transparent; color:var(--palette-text,var(--ink));
   text-overflow:ellipsis; cursor:pointer;
@@ -1944,9 +1951,10 @@ body[data-ios-layout="true"] :is(.ios-folders-screen,.ios-notes-screen,.mobile-n
 #writing-controls #writing-font option {background:var(--palette-panel,var(--panel)); color:var(--palette-text,var(--ink))}
 #writing-controls .text-size-controls {
   padding:0 0 0 3px; border:0; border-inline-start:1px solid var(--palette-border,var(--line));
-  border-radius:0; height:30px; background:transparent;
+  border-radius:0; height:var(--format-height); background:transparent;
 }
-#writing-controls .size-step {min-width:31px; width:31px; height:30px}
+#writing-controls .size-step {min-width:31px; width:31px; font-size:12px; letter-spacing:0}
+#writing-controls .font-selected {display:none}
 #writing-controls #font-size-label {color:var(--palette-muted,var(--muted))}
 .editor-pane .editor-footer {
   gap:8px; border-top-color:var(--palette-border,var(--line-soft));
@@ -1987,6 +1995,12 @@ html .menu-popover,html .paint-popover {
 
 @supports (appearance:base-select) and selector(::picker(select)) {
   #writing-controls #writing-font,#writing-font::picker(select) {appearance:base-select}
+  #writing-controls #writing-font {display:flex; align-items:center}
+  #writing-controls .font-selected {
+    display:flex; align-items:center; align-self:stretch; min-width:0; flex:1;
+    padding:0; border:0; background:none; color:inherit; font:inherit; pointer-events:none;
+  }
+  #writing-controls selectedcontent {overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
   #writing-controls #writing-font::picker-icon {display:none}
   #writing-font::picker(select) {min-width:184px; max-width:calc(100vw - 16px); margin-block:6px}
   #writing-controls #writing-font option {min-height:34px; padding:6px 9px; border-radius:8px}
@@ -1997,8 +2011,7 @@ html .menu-popover,html .paint-popover {
 }
 @media(max-width:760px) {
   #writing-controls {position:static; padding:6px 8px; gap:5px}
-  #writing-controls .format-btn {height:36px}
-  #writing-controls .size-step {height:30px}
+  #writing-controls {--format-height:38px}
   body .editor-pane {padding-bottom:calc(60px + env(safe-area-inset-bottom,0px))}
   body.editing .editor-pane,body[data-ios-layout="true"] .editor-pane {
     padding-bottom:env(safe-area-inset-bottom,0px);
