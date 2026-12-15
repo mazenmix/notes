@@ -116,38 +116,42 @@
         <section class="folder-view" id="folder-view" hidden aria-label="Folder notes"></section>
       </div>
       <div class="writing-controls" id="writing-controls" role="toolbar" aria-label="Text formatting">
-        <button id="style-picker" class="format-btn format-style" type="button" title="Text styles" aria-label="Text styles"><span class="style-symbol">Aa</span><svg><use href="#i-chevron"/></svg></button>
-        <span class="format-divider"></span>
-        <button class="format-btn strong" data-command="bold" title="Bold" aria-label="Bold"><strong>B</strong></button>
-        <button class="format-btn italic" data-command="italic" title="Italic" aria-label="Italic"><em>I</em></button>
-        <button class="format-btn" data-command="underline" title="Underline" aria-label="Underline"><u>U</u></button>
-        <span class="format-divider"></span>
-        <button class="format-btn" data-command="insertUnorderedList" title="Bulleted list" aria-label="Bulleted list"><svg><use href="#i-list"/></svg></button>
-        <button class="format-btn list-number" data-command="insertOrderedList" title="Numbered list" aria-label="Numbered list">1.</button>
-        <button class="format-btn" data-command="checklist" title="Checklist" aria-label="Checklist"><svg><use href="#i-check"/></svg></button>
-        <button class="format-btn" data-command="createLink" title="Insert link" aria-label="Insert link"><svg><use href="#i-link"/></svg></button>
-        <span class="format-divider"></span>
-        <button type="button" class="format-btn extra-tool" id="attach-file" title="Attach image, PDF or file" aria-label="Attach file">📎</button>
-        <input id="attachment-input" type="file" multiple hidden accept="image/*,.pdf,.txt,.csv,.doc,.docx,.xls,.xlsx,.zip,.json,.js,.py,.html,.css,.md,*/*" />
-        <button type="button" class="format-btn extra-tool" id="insert-table" title="Insert editable table" aria-label="Insert table"><svg><use href="#i-list"/></svg><span class="tool-mini-grid">▦</span></button>
-        <button type="button" class="format-btn extra-tool code-tool" id="insert-code" title="Insert syntax-highlighted code block" aria-label="Insert code block">&lt;/&gt;</button>
-        <span class="format-divider"></span>
-        <button class="format-btn paint-button paint-ink" id="text-color-picker" type="button" title="Text color · 10 colors" aria-label="Text color" aria-expanded="false"><span class="paint-letter">A</span><span class="paint-underline"></span></button>
-        <button class="format-btn paint-button paint-marker" id="highlight-picker" type="button" title="Highlight · 10 colors" aria-label="Highlight text" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 18 3.1-3.1m1.2-1.2 7.9-7.9a2 2 0 0 1 2.8 0l.4.4a2 2 0 0 1 0 2.8l-7.9 7.9-3.2 1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M3 21h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="marker-underline"></span></button>
-        <span class="format-divider"></span>
-        <label class="toolbar-select-wrap" for="writing-font"><span class="sr-only">Writing font</span><select id="writing-font" title="Writing font" aria-label="Writing font">
-          <option value="system">System</option><option value="obsidian">Inter</option>
-          <option value="arial">Arial</option><option value="calibri">Calibri</option>
-          <option value="reading">Georgia</option><option value="times">Times New Roman</option>
-          <option value="courier">Courier New</option><option value="mono">IBM Plex Mono</option>
-          <option value="cairo">Cairo عربي</option><option value="naskh">Noto Naskh عربي</option>
-        </select></label>
-        <div class="text-size-controls" role="group" aria-label="Writing text size">
-          <button id="font-size-down" class="format-btn size-step" type="button" aria-label="Decrease text size" title="Decrease text size">A−</button>
-          <span id="font-size-label" aria-live="polite" title="Current writing text size">16</span>
-          <button id="font-size-up" class="format-btn size-step" type="button" aria-label="Increase text size" title="Increase text size">A+</button>
+        <div class="format-group" role="group" aria-label="Text emphasis">
+          <button id="style-picker" class="format-btn format-style" type="button" title="Text styles" aria-label="Text styles" aria-controls="style-menu" aria-expanded="false"><span class="style-symbol">Aa</span><svg><use href="#i-chevron"/></svg></button>
+          <button class="format-btn strong" data-command="bold" title="Bold" aria-label="Bold"><strong>B</strong></button>
+          <button class="format-btn italic" data-command="italic" title="Italic" aria-label="Italic"><em>I</em></button>
+          <button class="format-btn" data-command="underline" title="Underline" aria-label="Underline"><u>U</u></button>
         </div>
-        <div class="writing-spacer"></div>
+        <div class="format-group" role="group" aria-label="Lists and links">
+          <button class="format-btn" data-command="insertUnorderedList" title="Bulleted list" aria-label="Bulleted list"><svg><use href="#i-list"/></svg></button>
+          <button class="format-btn list-number" data-command="insertOrderedList" title="Numbered list" aria-label="Numbered list">1.</button>
+          <button class="format-btn" data-command="checklist" title="Checklist" aria-label="Checklist"><svg><use href="#i-check"/></svg></button>
+          <button class="format-btn" data-command="createLink" title="Insert link" aria-label="Insert link"><svg><use href="#i-link"/></svg></button>
+        </div>
+        <div class="format-group" role="group" aria-label="Insert">
+          <button type="button" class="format-btn extra-tool" id="attach-file" title="Attach image, PDF or file" aria-label="Attach file">📎</button>
+          <input id="attachment-input" type="file" multiple hidden accept="image/*,.pdf,.txt,.csv,.doc,.docx,.xls,.xlsx,.zip,.json,.js,.py,.html,.css,.md,*/*" />
+          <button type="button" class="format-btn extra-tool" id="insert-table" title="Insert editable table" aria-label="Insert table"><svg><use href="#i-list"/></svg><span class="tool-mini-grid" aria-hidden="true">▦</span></button>
+          <button type="button" class="format-btn extra-tool code-tool" id="insert-code" title="Insert syntax-highlighted code block" aria-label="Insert code block">&lt;/&gt;</button>
+        </div>
+        <div class="format-group" role="group" aria-label="Color">
+          <button class="format-btn paint-button paint-ink" id="text-color-picker" type="button" title="Text color · 10 colors" aria-label="Text color" aria-expanded="false"><span class="paint-letter">A</span><span class="paint-underline"></span></button>
+          <button class="format-btn paint-button paint-marker" id="highlight-picker" type="button" title="Highlight · 10 colors" aria-label="Highlight text" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 18 3.1-3.1m1.2-1.2 7.9-7.9a2 2 0 0 1 2.8 0l.4.4a2 2 0 0 1 0 2.8l-7.9 7.9-3.2 1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M3 21h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="marker-underline"></span></button>
+        </div>
+        <div class="format-group format-type-group" role="group" aria-label="Font and size">
+          <label class="toolbar-select-wrap" for="writing-font"><span class="sr-only">Writing font</span><select id="writing-font" title="Writing font" aria-label="Writing font">
+            <option value="system">System</option><option value="obsidian">Inter</option>
+            <option value="arial">Arial</option><option value="calibri">Calibri</option>
+            <option value="reading">Georgia</option><option value="times">Times New Roman</option>
+            <option value="courier">Courier New</option><option value="mono">IBM Plex Mono</option>
+            <option value="cairo">Cairo عربي</option><option value="naskh">Noto Naskh عربي</option>
+          </select></label>
+          <div class="text-size-controls" role="group" aria-label="Writing text size">
+            <button id="font-size-down" class="format-btn size-step" type="button" aria-label="Decrease text size" title="Decrease text size">A−</button>
+            <span id="font-size-label" aria-live="polite" title="Current writing text size">16</span>
+            <button id="font-size-up" class="format-btn size-step" type="button" aria-label="Increase text size" title="Increase text size">A+</button>
+          </div>
+        </div>
       </div>
       <footer class="editor-footer"><span id="word-count">0 words</span><span class="footer-separator">•</span><span id="character-count">0 characters</span><span class="footer-spacer"></span><span id="format-label">Rich text · Autosaved</span><span class="footer-separator">•</span><span class="footer-aa">Aa</span></footer>
     </main>
@@ -166,12 +170,12 @@
   <div class="overlay" id="overlay" hidden></div>
   <div class="menu-popover" id="context-menu" role="menu" hidden></div>
   <div class="paint-popover" id="paint-menu" role="group" aria-label="Writing colors" hidden></div>
-  <div class="menu-popover style-popover" id="style-menu" hidden>
-    <button data-style="p" role="menuitem">Body text</button>
-    <button data-style="h1" role="menuitem">Title</button>
-    <button data-style="h2" role="menuitem">Heading</button>
-    <button data-style="h3" role="menuitem">Subheading</button>
-    <button data-style="blockquote" role="menuitem">Quote</button>
+  <div class="menu-popover style-popover" id="style-menu" role="group" aria-label="Text styles" hidden>
+    <button data-style="p">Body text</button>
+    <button data-style="h1">Title</button>
+    <button data-style="h2">Heading</button>
+    <button data-style="h3">Subheading</button>
+    <button data-style="blockquote">Quote</button>
   </div>
   <dialog class="modal" id="settings-modal" aria-labelledby="settings-title">
     <div class="modal-head"><div><span class="modal-kicker">MX NOTE</span><h2 id="settings-title">Settings</h2></div><button class="icon-button" id="settings-close" aria-label="Close"><svg><use href="#i-x"/></svg></button></div>

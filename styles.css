@@ -1902,3 +1902,105 @@ body[data-ios-layout="true"] :is(.ios-folders-screen,.ios-notes-screen,.mobile-n
   body[data-ios-layout="true"] .editor-content { padding:16px max(20px,env(safe-area-inset-right)) 24px max(20px,env(safe-area-inset-left)); }
   body[data-ios-layout="true"] .editor-toolbar .icon-button { min-width:44px; min-height:44px; }
 }
+
+
+/* Writing dock and menus */
+#writing-controls {
+  height:auto; min-height:0; max-height:none; min-width:0;
+  flex-wrap:wrap; gap:6px; padding:8px 12px; overflow:visible;
+  background:color-mix(in srgb,var(--palette-side,var(--layer)) 84%,var(--palette-content,var(--bg)));
+  border-top:1px solid var(--palette-border,var(--line));
+}
+#writing-controls .format-group {
+  display:flex; align-items:center; gap:2px; min-width:0;
+  padding:2px; border:1px solid var(--palette-border,var(--line));
+  border-radius:11px; background:var(--palette-panel,var(--panel));
+}
+#writing-controls .format-btn {
+  flex:0 0 auto; width:34px; min-width:34px; height:34px;
+  border:0; border-radius:8px; background:transparent; color:var(--palette-text,var(--ink));
+}
+#writing-controls .format-style {width:48px; gap:4px}
+#writing-controls .code-tool {width:38px; letter-spacing:0}
+#writing-controls .format-btn:is(:hover,[aria-expanded="true"]) {
+  background:var(--palette-hover,var(--hover)); color:var(--palette-text,var(--ink));
+}
+#writing-controls .format-btn[aria-expanded="true"] svg {color:var(--blue)}
+#writing-controls .paint-underline,#writing-controls .marker-underline {width:16px}
+#writing-controls .format-type-group {gap:5px; max-width:100%}
+#writing-controls .toolbar-select-wrap {position:relative; min-width:0}
+#writing-controls .toolbar-select-wrap::after {
+  content:""; position:absolute; inset-inline-end:11px; top:calc(50% - 4px);
+  width:6px; height:6px; border:solid var(--palette-muted,var(--muted));
+  border-width:0 1.5px 1.5px 0; transform:rotate(45deg); pointer-events:none;
+}
+#writing-controls #writing-font {
+  appearance:none; width:clamp(124px,18vw,163px); height:34px; min-width:0;
+  padding:0 25px 0 10px; border:0; border-radius:8px;
+  background:transparent; color:var(--palette-text,var(--ink));
+  text-overflow:ellipsis; cursor:pointer;
+}
+#writing-controls #writing-font:hover {background:var(--palette-hover,var(--hover))}
+#writing-controls #writing-font option {background:var(--palette-panel,var(--panel)); color:var(--palette-text,var(--ink))}
+#writing-controls .text-size-controls {
+  padding:0 0 0 3px; border:0; border-inline-start:1px solid var(--palette-border,var(--line));
+  border-radius:0; height:30px; background:transparent;
+}
+#writing-controls .size-step {min-width:31px; width:31px; height:30px}
+#writing-controls #font-size-label {color:var(--palette-muted,var(--muted))}
+.editor-pane .editor-footer {
+  gap:8px; border-top-color:var(--palette-border,var(--line-soft));
+  color:var(--palette-muted,var(--muted));
+}
+
+#writing-font::picker(select) {
+  background:var(--palette-panel,var(--layer));
+  color:var(--palette-text,var(--ink));
+  border:1px solid var(--palette-border,var(--line));
+  border-radius:14px; padding:6px;
+  box-shadow:0 14px 38px rgb(0 0 0 / .26);
+}
+html .menu-popover,html .paint-popover {
+  background:var(--palette-panel,var(--layer));
+  border-color:var(--palette-border,var(--line));
+  border-radius:14px; box-shadow:0 14px 38px rgb(0 0 0 / .26);
+  overscroll-behavior:contain;
+}
+.menu-popover button {border-radius:8px; color:var(--palette-text,var(--ink))}
+.menu-popover button:is(:hover,:focus-visible) {
+  color:var(--palette-text,var(--ink)); background:var(--palette-hover,var(--hover));
+}
+#style-menu {width:196px; min-width:0; overflow:auto}
+#style-menu button {min-height:34px}
+#style-menu [data-style="h1"] {font-size:19px; font-weight:700}
+#style-menu [data-style="h2"] {font-size:16px; font-weight:650}
+#style-menu [data-style="h3"] {font-size:14px; font-weight:600}
+#style-menu [data-style="blockquote"] {font-style:italic}
+#paint-menu {padding:10px; overflow:auto}
+#paint-menu .paint-title {color:var(--palette-text,var(--ink)); padding-bottom:8px}
+#paint-menu .paint-grid {gap:4px}
+#paint-menu .paint-swatch:is(:hover,:focus-visible) {
+  transform:none; background:var(--palette-hover,var(--hover)); border-color:var(--blue);
+}
+#paint-menu .paint-clear {color:var(--palette-text,var(--ink)); border-color:var(--palette-border,var(--line))}
+#paint-menu .paint-clear:hover {background:var(--palette-hover,var(--hover))}
+
+@supports (appearance:base-select) and selector(::picker(select)) {
+  #writing-controls #writing-font,#writing-font::picker(select) {appearance:base-select}
+  #writing-controls #writing-font::picker-icon {display:none}
+  #writing-font::picker(select) {min-width:184px; max-width:calc(100vw - 16px); margin-block:6px}
+  #writing-controls #writing-font option {min-height:34px; padding:6px 9px; border-radius:8px}
+  #writing-controls #writing-font option:is(:hover,:focus-visible,:checked) {
+    background:var(--palette-hover,var(--hover));
+  }
+  #writing-font option::checkmark {color:var(--blue)}
+}
+@media(max-width:760px) {
+  #writing-controls {position:static; padding:6px 8px; gap:5px}
+  #writing-controls .format-btn {height:36px}
+  #writing-controls .size-step {height:30px}
+  body .editor-pane {padding-bottom:calc(60px + env(safe-area-inset-bottom,0px))}
+  body.editing .editor-pane,body[data-ios-layout="true"] .editor-pane {
+    padding-bottom:env(safe-area-inset-bottom,0px);
+  }
+}

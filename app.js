@@ -408,7 +408,7 @@
   function touchNote(n){n.updatedAt=stamp();persist();renderSidebar();noteTabs();updateSummary();}
   function closePanels(){
     $('sidebar').classList.remove('open');$('overlay').hidden=true;
-    hideContext();$('style-menu').hidden=true;hidePaintMenu();
+    hideContext();hideStyleMenu();hidePaintMenu();
   }
   function openSidebar(searchFocus=false){
     if(isIosLayout()){
@@ -849,6 +849,24 @@
     }
     onEditorInput();
   }
+  function hideStyleMenu(){
+    $('style-menu').hidden=true;
+    $('style-picker').setAttribute('aria-expanded','false');
+  }
+
+  function positionWritingMenu(menu,trigger){
+    const inset=8,gap=8;
+    const rect=trigger.getBoundingClientRect();
+    const above=Math.max(0,rect.top-gap-inset);
+    const below=Math.max(0,innerHeight-rect.bottom-gap-inset);
+    menu.style.maxHeight='';
+    const opensUp=menu.offsetHeight<=above||above>=below;
+    menu.style.maxHeight=(opensUp?above:below)+'px';
+    const left=Math.min(rect.left,innerWidth-menu.offsetWidth-inset);
+    menu.style.left=Math.max(inset,left)+'px';
+    menu.style.top=(opensUp?rect.top-gap-menu.offsetHeight:rect.bottom+gap)+'px';
+  }
+
   function hidePaintMenu(){
     const menu=$('paint-menu');
     if(menu)menu.hidden=true;
@@ -858,18 +876,15 @@
   function openPaintMenu(kind,trigger){
     const menu=$('paint-menu'),same=!menu.hidden&&menu.dataset.kind===kind;
     hidePaintMenu();
+    hideStyleMenu();
     if(same)return;
     menu.dataset.kind=kind;
     const ink=kind==='ink',colors=ink?textColors:markerColors;
-    menu.innerHTML='<div class="paint-title">'+(ink?'Text color':'Highlight')+'<span>10 colors</span></div><div class="paint-grid">'+
+    menu.innerHTML='<div class="paint-title">'+(ink?'Text color':'Highlight')+'</div><div class="paint-grid">'+
       colors.map((color,i)=>'<button type="button" class="paint-swatch" style="--swatch:'+color+'" data-paint-index="'+i+'" title="'+esc(inkLabels[i])+'" aria-label="'+esc(inkLabels[i])+' '+(ink?'text':'highlight')+'"><span></span></button>').join('')+
       '</div>'+(ink?'':'<button type="button" class="paint-clear" data-paint-clear="true">No highlight</button>');
     menu.hidden=false;trigger.setAttribute('aria-expanded','true');
-    const rect=trigger.getBoundingClientRect();
-    const width=Math.max(190,menu.offsetWidth);
-    menu.style.left=Math.max(8,Math.min(rect.left,innerWidth-width-8))+'px';
-    const top=rect.top-menu.offsetHeight-8;
-    menu.style.top=(top>8?top:Math.min(rect.bottom+8,innerHeight-menu.offsetHeight-8))+'px';
+    positionWritingMenu(menu,trigger);
   }
 
   // Real private R2 attachments. Blob URLs never persist to D1 HTML.
@@ -2296,7 +2311,7 @@
     });
     document.addEventListener('pointerdown',e=>{
       if(!e.target.closest('#context-menu')&&!e.target.closest('#more-button'))hideContext();
-      if(!e.target.closest('#style-menu')&&!e.target.closest('#style-picker'))$('style-menu').hidden=true;
+      if(!e.target.closest('#style-menu,#style-picker'))hideStyleMenu();
       if(!e.target.closest('#paint-menu,#text-color-picker,#highlight-picker'))hidePaintMenu();
     });
   }
@@ -2618,16 +2633,20 @@
       button.addEventListener('click',()=>format(button.dataset.command));
     });
     $('style-picker').addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')e.preventDefault();saveSelection();});
-    $('style-picker').addEventListener('click',()=>{
+    $('style-picker').addEventListener('click',event=>{
       hidePaintMenu();
-      const r=$('style-picker').getBoundingClientRect(),el=$('style-menu');
-      el.hidden=!el.hidden;el.style.left=Math.max(8,Math.min(r.left,innerWidth-185))+'px';
-      el.style.top=Math.min(r.top-194,innerHeight-230)+'px';
+      const trigger=event.currentTarget,menu=$('style-menu'),wasOpen=!menu.hidden;
+      hideStyleMenu();
+      if(wasOpen)return;
+      menu.hidden=false;
+      trigger.setAttribute('aria-expanded','true');
+      positionWritingMenu(menu,trigger);
+      if(event.detail===0)menu.querySelector('button')?.focus({preventScroll:true});
     });
     $('style-menu').addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')e.preventDefault();});
     $('style-menu').addEventListener('click',e=>{
       const b=e.target.closest('[data-style]');if(!b)return;
-      $('style-menu').hidden=true;format('style',b.dataset.style);
+      hideStyleMenu();format('style',b.dataset.style);
     });
     [['text-color-picker','ink'],['highlight-picker','mark']].forEach(([id,kind])=>{
       const button=$(id);
@@ -2635,7 +2654,10 @@
         if(e.pointerType!=='touch')e.preventDefault();
         saveSelection();
       });
-      button.addEventListener('click',()=>openPaintMenu(kind,button));
+      button.addEventListener('click',event=>{
+        openPaintMenu(kind,button);
+        if(event.detail===0&&!$('paint-menu').hidden)$('paint-menu').querySelector('button')?.focus({preventScroll:true});
+      });
     });
     $('paint-menu').addEventListener('pointerdown',e=>{
       if(e.pointerType!=='touch')e.preventDefault();
@@ -2769,7 +2791,10 @@
     $('confirm-dialog').addEventListener('cancel',e=>{e.preventDefault();finishConfirm(false);});
     document.addEventListener('keydown',e=>{
       const mod=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();
-      if(e.key==='Escape')hidePaintMenu();
+      if(e.key==='Escape'){
+        if(!$('style-menu').hidden)$('style-picker').focus({preventScroll:true});
+        if(!$('paint-menu').hidden)$($('paint-menu').dataset.kind==='ink'?'text-color-picker':'highlight-picker').focus({preventScroll:true});
+      }
       if(mod&&k==='n'){e.preventDefault();newNote();}
       if(mod&&k==='k'){e.preventDefault();openSidebar(true);}
       if(mod&&k==='s'){e.preventDefault();commitEditor();scheduleSync();showToast('Saved locally');}
