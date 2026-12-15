@@ -1170,8 +1170,7 @@
     out+=esc(source.slice(at));
     if(code.innerHTML!==out)code.innerHTML=out;
   }
-  // Recolor *during* input, preserving both selection endpoints and direction.
-  // No delayed refresh, no focus loss and no caret jump inside nested token spans.
+  // Preserve both selection endpoints and direction when recoloring code.
   function highlightCodeLive(code){
     if(!code?.isConnected)return;
     const sel=window.getSelection();
@@ -2367,18 +2366,93 @@
     if(changed)onEditorInput();
   }
 
+  function bindDesktopCaret(editor){
+    const desktop=window.matchMedia('(any-pointer: fine)');
+    const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+    const scroller=$('editor-scroll');
+    const caret=document.createElement('span');
+    caret.hidden=true;
+    caret.setAttribute('aria-hidden','true');
+    Object.assign(caret.style,{
+      position:'fixed',top:'0',left:'0',width:'2px',background:'var(--ink, currentColor)',
+      pointerEvents:'none',zIndex:'2'
+    });
+    document.body.append(caret);
+    const blink=caret.animate([
+      {opacity:1,easing:'step-end'},{opacity:0,offset:0.5},{opacity:0}
+    ],{duration:1000,iterations:Infinity});
+    blink.cancel();
+    let frame=null,composing=false,restartBlink=false,lastPosition='';
+
+    function hide(){
+      if(caret.hidden)return;
+      caret.hidden=true;
+      editor.style.caretColor='';
+      blink.cancel();
+      lastPosition='';
+    }
+    function draw(){
+      frame=null;
+      const selection=window.getSelection();
+      if(!desktop.matches||composing||!document.hasFocus()||
+        !editor.contains(document.activeElement)||!selection?.rangeCount||
+        !selection.isCollapsed||!editor.contains(selection.anchorNode)){
+        hide();return;
+      }
+      const rect=selection.getRangeAt(0).getClientRects()[0];
+      if(!rect?.height){hide();return;}
+      const bounds=scroller.getBoundingClientRect();
+      const top=Math.max(rect.top,bounds.top);
+      const bottom=Math.min(rect.bottom,bounds.bottom);
+      if(bottom<=top||rect.left<bounds.left||rect.left+2>bounds.right){hide();return;}
+
+      const position='translate('+rect.left+'px,'+top+'px)';
+      caret.style.transform=position;
+      caret.style.height=(bottom-top)+'px';
+      if(caret.hidden){
+        caret.hidden=false;
+        editor.style.caretColor='transparent';
+      }
+      if(reducedMotion.matches)blink.cancel();
+      else if(restartBlink||position!==lastPosition||blink.playState==='idle'){
+        blink.currentTime=0;
+        blink.play();
+      }
+      lastPosition=position;
+      restartBlink=false;
+    }
+    function schedule(restart=false){
+      restartBlink=restartBlink||restart;
+      if(frame===null)frame=requestAnimationFrame(draw);
+    }
+    editor.addEventListener('focus',()=>schedule(true));
+    editor.addEventListener('blur',hide);
+    editor.addEventListener('input',()=>schedule(true));
+    editor.addEventListener('compositionstart',()=>{composing=true;hide();});
+    editor.addEventListener('compositionend',()=>{composing=false;schedule(true);});
+    document.addEventListener('selectionchange',()=>{if(editor.contains(document.activeElement))schedule();});
+    document.addEventListener('scroll',()=>{if(editor.contains(document.activeElement))schedule();},{capture:true,passive:true});
+    window.addEventListener('resize',()=>schedule(),{passive:true});
+    window.addEventListener('blur',hide);
+    window.addEventListener('focus',()=>schedule(true));
+    desktop.addEventListener('change',()=>schedule(true));
+    reducedMotion.addEventListener('change',()=>schedule(true));
+  }
+
   function bindRichText(){
     const editor=$('rich-editor');
-    let codeComposing=false;
+    let codeComposing=false,codeHighlightTimer=null;
     const activeCode=e=>{
       const anchor=window.getSelection()?.anchorNode;
       return (anchor?.nodeType===1?anchor:anchor?.parentElement)?.closest?.('pre[data-code-block]>code')||
         e?.target?.closest?.('pre[data-code-block]>code')||null;
     };
-    // Use the native insertion caret so selection, RTL and mobile typing stay in sync.
-    editor.style.caretColor='var(--blue, currentColor)';
+    bindDesktopCaret(editor);
     editor.addEventListener('pointerdown',e=>handleEditorBlankPointer(e,editor));
-    editor.addEventListener('compositionstart',()=>{codeComposing=true;});
+    editor.addEventListener('compositionstart',()=>{
+      codeComposing=true;
+      clearTimeout(codeHighlightTimer);
+    });
     editor.addEventListener('paste',e=>{
       const code=activeCode(e);if(!code)return;
       const text=e.clipboardData?.getData('text/plain');if(typeof text!=='string')return;
@@ -2397,7 +2471,12 @@
     });
     editor.addEventListener('input',e=>{
       const code=activeCode(e);
-      if(code&&!e.isComposing&&!codeComposing)highlightCodeLive(code);
+      clearTimeout(codeHighlightTimer);
+      if(code&&!e.isComposing&&!codeComposing){
+        codeHighlightTimer=setTimeout(()=>{
+          if(activeCode()===code)highlightCodeLive(code);
+        },140);
+      }
       onEditorInput();
     });
     editor.addEventListener('compositionend',()=>{
