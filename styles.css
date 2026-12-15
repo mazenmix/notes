@@ -2017,3 +2017,49 @@ html .menu-popover,html .paint-popover {
     padding-bottom:env(safe-area-inset-bottom,0px);
   }
 }
+
+
+/* Writing surface and recent notes */
+#editor-width {display:none}
+body[data-ios-layout="false"] #editor-width {display:grid}
+#editor-width[aria-pressed="true"] {background:var(--palette-hover,var(--hover));color:var(--blue)}
+body[data-ios-layout="false"] .editor-pane .editor-content {
+  width:100%;
+  max-width:calc(74ch + 2 * clamp(24px,3vw,54px));
+  margin-inline:auto;
+}
+body[data-ios-layout="false"].wide-editor .editor-pane .editor-content {max-width:none}
+#rich-editor.needs-note-title > [data-note-title="1"]:first-child {position:relative}
+#rich-editor.needs-note-title > [data-note-title="1"]:first-child::before {
+  content:"Note title"; position:absolute; inset-inline-start:0; inset-block-start:0;
+  color:var(--palette-muted,var(--muted)); opacity:.8; pointer-events:none;
+}
+#rich-editor:has(> [data-note-title="1"]:only-child)::after {
+  content:"Start writing…"; display:block; margin-block-start:.75em;
+  color:var(--palette-muted,var(--muted)); opacity:.8; pointer-events:none;
+}
+.editor-empty {
+  display:grid; align-content:center; justify-items:center; gap:12px;
+  min-height:100%; padding:24px; color:var(--palette-muted,var(--muted)); text-align:center;
+}
+.editor-empty p {margin:0}
+#editor-empty-compose {
+  display:flex; align-items:center; gap:8px; padding:9px 13px;
+  border:1px solid var(--palette-border,var(--line));
+  border-radius:9px; background:var(--palette-panel,var(--panel)); color:var(--palette-text,var(--ink));
+}
+#editor-empty-compose:hover {background:var(--palette-hover,var(--hover))}
+:root[data-theme="light"] :is(.quick-link.active,.desktop-note-card.selected,.folder-item.active,.note-item.active) {
+  background:#d6e2eb; color:#1e3041;
+}
+.ios-recent-notes {margin-block:22px}
+.ios-recent-note {
+  display:grid; grid-template-columns:auto minmax(0,1fr) auto auto; align-items:center;
+  gap:10px; width:100%; min-height:44px; border:0; padding:8px 12px;
+  background:transparent; text-align:start; color:var(--ios-ink,var(--ink));
+}
+.ios-recent-note + .ios-recent-note {border-top:1px solid var(--ios-divider,var(--line));}
+.ios-recent-note:is(:hover,:focus-visible) {background:var(--ios-control,var(--hover))}
+.ios-recent-note span {overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.ios-recent-note time {font-size:.8em; color:var(--ios-subtle,var(--muted))}
+.ios-recent-note svg {width:16px;height:16px;color:var(--ios-subtle,var(--muted))}

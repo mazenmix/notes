@@ -199,6 +199,7 @@
   if(iosScreen==='editor'&&(!tabExists(ui.activeTab)||isFolderTab(ui.activeTab)))iosScreen='list';
   let iosEditMode=false,iosSearchTerm=typeof ui.iosSearchTerm==='string'?ui.iosSearchTerm:'';
   let renderedTab=null;
+  let wideEditor=ui.wideEditor===true;
   let scrollSnapshot=ui.scrollSnapshot;
   let desktopFolder=(typeof ui.desktopFolder==='string'&&(ui.desktopFolder==='all'||ui.desktopFolder==='star'||ui.desktopFolder==='trash'||ui.desktopFolder==='Inbox'||state.folders.includes(ui.desktopFolder)))?ui.desktopFolder:'all',desktopSearch=typeof ui.desktopSearch==='string'?ui.desktopSearch:'';
   let iosExpanded=new Set(Array.isArray(ui.iosExpanded)?ui.iosExpanded:[]);
@@ -271,7 +272,7 @@
   }
   const linkIds=n=>n?[...new Set(Array.from((()=>{const div=document.createElement('div');div.innerHTML=safeHtml(n.html);return div;})().querySelectorAll('a[data-note-id]')).map(a=>a.dataset.noteId).filter(id=>findNote(id)&&!findNote(id).deleted))]:[];
   const backlinks=n=>n?visible().filter(other=>other.id!==n.id&&linkIds(other).includes(n.id)):[];
-  function saveUi(){localStorage.setItem(VIEW,JSON.stringify({tabs,selected,activeTab,notesCollapsed,collapsedGroups:[...collapsedGroups],expandedNotes:[...expandedNotes],showAllGroups:[...showAllGroups],pinnedFolders,collapsedPinnedFolders:[...collapsedPinnedFolders],iosExpanded:[...iosExpanded],desktopFolder,desktopSearch,iosFolder,iosScreen,iosSearchTerm,scrollSnapshot,lastClosedTab}));}
+  function saveUi(){localStorage.setItem(VIEW,JSON.stringify({tabs,selected,activeTab,notesCollapsed,collapsedGroups:[...collapsedGroups],expandedNotes:[...expandedNotes],showAllGroups:[...showAllGroups],pinnedFolders,collapsedPinnedFolders:[...collapsedPinnedFolders],iosExpanded:[...iosExpanded],desktopFolder,desktopSearch,iosFolder,iosScreen,iosSearchTerm,scrollSnapshot,wideEditor,lastClosedTab}));}
   function persist(remote=true){
     pristine=false;
     state.updatedAt=stamp();
@@ -447,7 +448,7 @@
     };
     const pinnedRoots=sortedPins.filter(f=>pinSet.has(f)&&!pinSet.has(parent(f)));
     $('folder-list').innerHTML=pinnedRoots.map(f=>renderPinned(f)).join('');
-    const quick=[['all','All Notes','file',live.length],['star','Starred','star',live.filter(n=>n.starred).length]];
+    const quick=[['all','All Notes','file',live.length],['star','Favorites','star',live.filter(n=>n.starred).length]];
     const trashFolders=state.folders.filter(f=>state.folderTrash?.[f]?.deleted&&!state.folderTrash?.[f]?.purged);
     $('trash-count').textContent=(state.notes.filter(n=>n.deleted&&!n.purged).length+trashFolders.length)||'';
     const activeFolder=isIosLayout()?filter:desktopFolder;
@@ -508,7 +509,7 @@
     const notes=desktopNotesFor(desktopFolder);
     const trashFolders=desktopFolder==='trash'?state.folders.filter(f=>state.folderTrash?.[f]?.deleted&&!state.folderTrash?.[f]?.purged):[];
     document.body.dataset.desktopEmpty=String(!notes.length&&!trashFolders.length);
-    $('desktop-folder-label').textContent=desktopSearch.trim()?'Search results':desktopFolder==='all'?'All Notes':desktopFolder==='star'?'Starred':desktopFolder==='trash'?'Trash':folderLabel(desktopFolder);
+    $('desktop-folder-label').textContent=desktopSearch.trim()?'Search results':desktopFolder==='all'?'All Notes':desktopFolder==='star'?'Favorites':desktopFolder==='trash'?'Recently Deleted':folderLabel(desktopFolder);
     $('desktop-notes-items').innerHTML=trashFolders.map(f=>'<button class="desktop-note-card" data-restore-folder="'+esc(f)+'"><strong>📁 '+esc(f)+'</strong><span class="desktop-note-meta">Tap to restore folder</span></button>').join('')+
       (notes.length?notes.map(n=>
       '<button type="button" class="desktop-note-card '+(selected===n.id&&!isFolderTab(activeTab)?'selected':'')+'" data-desktop-note="'+esc(n.id)+'">'+
@@ -571,6 +572,15 @@
     const days=dayNumber(new Date())-dayNumber(new Date(n.updatedAt));
     return days<=0?'Today':days===1?'Yesterday':days<=7?'Previous 7 Days':days<=30?'Previous 30 Days':'Older';
   }
+  function renderRecentNotes(){
+    const section=$('ios-recent-notes');
+    const notes=visible().filter(note=>note.title!=='Untitled'||noteText(note).trim())
+      .sort((first,second)=>Date.parse(second.updatedAt)-Date.parse(first.updatedAt)).slice(0,3);
+    section.hidden=iosEditMode||!notes.length;
+    section.innerHTML=section.hidden?'':'<h2>Recent Notes</h2><div class="ios-folder-group">'+
+      notes.map(note=>'<button type="button" class="ios-recent-note" data-recent-note="'+esc(note.id)+'">'+
+        icon('file')+'<span dir="auto">'+esc(note.title||'Untitled')+'</span><time>'+esc(timeAgo(note.updatedAt))+'</time>'+icon('chevron')+'</button>').join('')+'</div>';
+  }
   function renderIosFolders(){
     const live=visible(),counts=new Map();
     let starred=0;
@@ -606,10 +616,10 @@
     $('ios-notes-screen').hidden=!active||(iosScreen==='editor')||(window.innerWidth<761&&iosScreen!=='list');
     $('ios-bottom-dock').hidden=!active||iosScreen==='editor';
     if(!active)return;
-    if(!$('ios-folders-screen').hidden)renderIosFolders();
+    if(!$('ios-folders-screen').hidden){renderIosFolders();renderRecentNotes();}
     if($('ios-notes-screen').hidden)return;
     const folder=iosFolder,notes=iosNotesFor(folder);
-    const title=folder==='all'?'All Notes':folder==='star'?'Starred':folder==='trash'?'Trash':folderLabel(folder);
+    const title=folder==='all'?'All Notes':folder==='star'?'Favorites':folder==='trash'?'Recently Deleted':folderLabel(folder);
     $('ios-list-title').textContent=iosSearchTerm?'Search':title;
     $('ios-list-count').textContent=notes.length+' '+(notes.length===1?'Note':'Notes');
     const sections=new Map();
@@ -699,25 +709,38 @@
     if(select&&heading.textContent.trim()){range.selectNodeContents(heading);selection.removeAllRanges();selection.addRange(range);}
     saveSelection();
   }
+  function updateWritingHints(){
+    const editor=$('rich-editor'),title=editor.firstElementChild;
+    editor.classList.toggle('needs-note-title',!!title&&!title.textContent.trim());
+  }
+
+  function applyEditorWidth(){
+    document.body.classList.toggle('wide-editor',wideEditor);
+    $('editor-width').setAttribute('aria-pressed',String(wideEditor));
+  }
+
   function renderEditor(){
     flushEditorInput();
     const scroller=$('editor-scroll');
     const scrollTop=activeTab===renderedTab?scroller.scrollTop:0;
     renderedTab=activeTab;
     const isFolder=isFolderTab(activeTab);
+    const n=current();
+    const hasNote=!isFolder&&!!n&&activeTab===n.id;
     $('folder-view').hidden=!isFolder;
-    document.querySelector('.editor-content').hidden=isFolder;
+    $('editor-empty').hidden=hasNote||(isFolder&&isIosLayout());
+    document.querySelector('.editor-content').hidden=!hasNote;
     document.body.classList.toggle('folder-tab-active',isFolder);
     if(isFolder){const name=activeTab.slice(7);renderFolderView(name);
       $('breadcrumb').textContent='Folders / '+folderLabel(name);
       $('mobile-title').innerHTML=esc(folderLabel(name))+' '+icon('chevron');
       if(!isIosLayout())$('folder-view').hidden=true;
       scroller.scrollTop=scrollTop;return;}
-    const n=current();
-    $('note-title').disabled=!n;
-    $('rich-editor').contentEditable=n?'true':'false';
+    $('note-title').disabled=!hasNote;
+    $('rich-editor').contentEditable=hasNote?'true':'false';
     $('note-title').value=n?.title||'';
-    $('rich-editor').innerHTML=editorMarkup(n);
+    $('rich-editor').innerHTML=editorMarkup(hasNote?n:null);
+    updateWritingHints();
     hydrateAssets();highlightBlocks();
     $('mobile-title').innerHTML=esc(n?.title||'All notes')+' '+icon('chevron');
     $('breadcrumb').innerHTML=n?esc(folderLabel(n.folder))+' <span> / </span> '+esc(n.title):'Your notes';
@@ -768,6 +791,7 @@
   }
   function onEditorInput(){
     const note=current();if(!note)return;
+    updateWritingHints();
     pendingEditorNote=note;
     if(editorInputTimer===null)editorInputTimer=setTimeout(flushEditorInput,180);
     clearTimeout(uiRenderTimer);
@@ -2719,6 +2743,10 @@
     };
     $('ios-folder-groups').addEventListener('click',openHandler);
     $('ios-pinned-section').addEventListener('click',openHandler);
+    $('ios-recent-notes').addEventListener('click',event=>{
+      const button=event.target.closest('[data-recent-note]');
+      if(button)openNote(button.dataset.recentNote);
+    });
     $('ios-notes-groups').addEventListener('click',e=>{
       const restore=e.target.closest('[data-restore-folder]');if(restore){runAction('folder-restore',{folder:restore.dataset.restoreFolder});return;}
       const button=e.target.closest('[data-ios-note]');if(button)openNote(button.dataset.iosNote);
@@ -2770,7 +2798,7 @@
     try{saveUi();}catch(e){console.warn('Could not save the current view',e);}
   }
   function init(){
-    applyTheme();renderAll();
+    applyTheme();applyEditorWidth();renderAll();
     $('desktop-note-search').value=desktopSearch;
     $('ios-search').value=iosSearchTerm;
     if(Array.isArray(scrollSnapshot?.positions)){
@@ -2791,6 +2819,12 @@
     $('mobile-title').addEventListener('click',()=>openSidebar());
     $('close-sidebar').addEventListener('click',closePanels);
     $('overlay').addEventListener('click',closePanels);
+    $('editor-empty-compose').addEventListener('click',()=>newNote());
+    $('editor-width').addEventListener('click',()=>{
+      wideEditor=!wideEditor;
+      applyEditorWidth();
+      saveUi();
+    });
     $('more-button').addEventListener('click',e=>{
       const r=$('more-button').getBoundingClientRect();
       showMenu(r.right-240,r.bottom+7,appOptions(),{id:selected});

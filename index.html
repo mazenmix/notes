@@ -57,6 +57,7 @@
       <div class="ios-folders-scroll" id="ios-folders-scroll">
         <div class="ios-folder-group" id="ios-folder-groups"></div>
         <div id="ios-pinned-section" class="ios-pinned-section" hidden></div>
+        <section id="ios-recent-notes" class="ios-recent-notes" aria-label="Recent notes" hidden></section>
       </div>
     </section>
     <section class="ios-notes-screen" id="ios-notes-screen" aria-label="Notes list" hidden>
@@ -82,7 +83,7 @@
         <div class="section-heading pinned-heading" id="pinned-drop-area" title="Drag a folder here to pin"><span>Pinned Folders</span></div>
         <div id="folder-list" aria-label="Pinned shortcuts"></div>
       </div>
-      <div class="sidebar-foot"><button id="trash-link" class="quick-link trash-bottom" type="button" aria-label="Trash"><svg><use href="#i-trash"/></svg><span>Trash</span><span id="trash-count" class="count"></span></button></div>
+      <div class="sidebar-foot"><button id="trash-link" class="quick-link trash-bottom" type="button" aria-label="Recently Deleted"><svg><use href="#i-trash"/></svg><span>Recently Deleted</span><span id="trash-count" class="count"></span></button></div>
     </aside>
     <section class="desktop-notes-panel" id="desktop-notes-panel" aria-label="Notes list">
       <div class="desktop-notes-search">
@@ -105,6 +106,7 @@
         <div class="toolbar-spacer"></div>
         <button class="sync-button" id="cloud-button" title="Cloud sync settings"><svg><use href="#i-cloud"/></svg><span id="sync-text">Saved locally</span><span class="toolbar-time" id="sync-time"></span></button>
         <button class="icon-button" id="theme-toggle" aria-label="Switch to light theme" title="Switch to light theme" aria-pressed="false"><svg><use href="#i-sun"/></svg></button>
+        <button class="icon-button" id="editor-width" type="button" aria-label="Wide editor" title="Wide editor" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v14M21 5v14M6 12h12m-9-3-3 3 3 3m6-6 3 3-3 3"/></svg></button>
         <button class="icon-button" id="more-button" aria-label="Note actions" title="Note actions"><svg><use href="#i-more"/></svg></button>
       </div>
       <div class="editor-scroll" id="editor-scroll">
@@ -112,6 +114,10 @@
           <input id="note-title" class="note-title-input" dir="auto" aria-hidden="true" tabindex="-1" autocomplete="off" />
           <div id="rich-editor" class="rich-editor" dir="auto" contenteditable="true" role="textbox" aria-label="Note content; first line is the title" aria-multiline="true" spellcheck="true"></div>
           <div class="editor-bottom-space"></div>
+        </div>
+        <div class="editor-empty" id="editor-empty" hidden>
+          <p>Select a note or start a new one.</p>
+          <button type="button" id="editor-empty-compose"><svg aria-hidden="true"><use href="#i-plus"/></svg>New note</button>
         </div>
         <section class="folder-view" id="folder-view" hidden aria-label="Folder notes"></section>
       </div>
