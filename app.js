@@ -694,6 +694,7 @@
     saveSelection();
   }
   function renderEditor(){
+    flushEditorInput();
     const isFolder=isFolderTab(activeTab);
     $('folder-view').hidden=!isFolder;
     document.querySelector('.editor-content').hidden=isFolder;
@@ -725,18 +726,41 @@
     renderSidebar();noteTabs();renderEditor();updateCloudUI();renderIos();renderDesktopNotes();
   }
   function commitEditor(){
+    flushEditorInput();
     const n=current();if(!n||activeTab!==n.id)return;
     syncEditorHeading();
     highlightBlocks();
     const html=safeHtml($('rich-editor').innerHTML);
     if(n.html!==html){n.html=html;n.updatedAt=stamp();persist();}
   }
+  let pendingEditorNote=null,editorInputTimer=null;
+  function flushEditorInput(){
+    clearTimeout(editorInputTimer);
+    editorInputTimer=null;
+    const note=pendingEditorNote;
+    pendingEditorNote=null;
+    if(!note||!state.notes.includes(note)||note.purged)return;
+
+    const editor=$('rich-editor'),first=editor.firstElementChild;
+    if(first&&['H1','H2','P','DIV'].includes(first.tagName))first.dataset.noteTitle='1';
+    const title=editorFirstLine(),html=safeHtml(editor.innerHTML);
+    if(note.title!==title||note.html!==html){
+      const titleChanged=note.title!==title;
+      note.title=title;
+      note.html=html;
+      note.updatedAt=stamp();
+      persist();
+      if(titleChanged&&current()===note){
+        noteTabs();
+        $('mobile-title').innerHTML=esc(title)+' '+icon('chevron');
+      }
+    }
+    if(current()===note)updateSummary();
+  }
   function onEditorInput(){
-    const n=current();if(!n)return;
-    syncEditorHeading();
-    n.html=safeHtml($('rich-editor').innerHTML);
-    n.updatedAt=stamp();persist();updateSummary();
-    // Keep the editor and cursor completely untouched while typing.
+    const note=current();if(!note)return;
+    pendingEditorNote=note;
+    if(editorInputTimer===null)editorInputTimer=setTimeout(flushEditorInput,180);
     clearTimeout(uiRenderTimer);
     uiRenderTimer=setTimeout(()=>{renderSidebar();renderDesktopNotes();renderIos();},350);
   }
@@ -1854,7 +1878,7 @@
     try{
       const obj=normalize(JSON.parse(await file.text()));
       const yes=await confirmAction('Import backup?','This replaces local notes with '+obj.notes.length+' imported notes.');
-      if(!yes)return;state=obj;selected=state.notes[0]?.id||null;tabs=selected?[selected]:[];
+      if(!yes)return;flushEditorInput();state=obj;selected=state.notes[0]?.id||null;tabs=selected?[selected]:[];
       persist();saveUi();renderAll();showToast('Backup restored');
     }catch(e){showToast('Backup could not be opened');}
   }
@@ -1938,6 +1962,7 @@
       for(let attempt=0;attempt<3;attempt++){
         const remote=await api('/api/vault');
         revision=remote.revision||0;
+        flushEditorInput();
         const snapshot=mergeWorkspaces(state,remote.workspace);
         const payload={revision,workspace:snapshot};
         try{
@@ -1945,6 +1970,7 @@
           const verified=await api('/api/vault');
           if(verified.revision!==uploaded.revision || JSON.stringify(verified.workspace)!==JSON.stringify(snapshot))
             throw Error('Cloud read-back did not match the saved workspace');
+          flushEditorInput();
           const changedWhileSaving=state.updatedAt!==snapshot.updatedAt;
           state=mergeWorkspaces(state,snapshot);
           try{localStorage.setItem(STORE,JSON.stringify(state));}catch(e){}
@@ -1976,6 +2002,7 @@
     try{
       const response=await api('/api/vault');
       revision=response.revision||0;
+      flushEditorInput();
       if(response.workspace){
         const merged=pristine?normalize(response.workspace):mergeWorkspaces(state,response.workspace);
         if(JSON.stringify(merged.notes)!==JSON.stringify(state.notes)||JSON.stringify(merged.folders)!==JSON.stringify(state.folders)||JSON.stringify(merged.folderParents)!==JSON.stringify(state.folderParents)||JSON.stringify(merged.folderOrder)!==JSON.stringify(state.folderOrder)||JSON.stringify(merged.noteOrder)!==JSON.stringify(state.noteOrder)||JSON.stringify(merged.folderTrash)!==JSON.stringify(state.folderTrash)){
@@ -2348,6 +2375,8 @@
       return (anchor?.nodeType===1?anchor:anchor?.parentElement)?.closest?.('pre[data-code-block]>code')||
         e?.target?.closest?.('pre[data-code-block]>code')||null;
     };
+    // Use the native insertion caret so selection, RTL and mobile typing stay in sync.
+    editor.style.caretColor='var(--blue, currentColor)';
     editor.addEventListener('pointerdown',e=>handleEditorBlankPointer(e,editor));
     editor.addEventListener('compositionstart',()=>{codeComposing=true;});
     editor.addEventListener('paste',e=>{
@@ -2669,7 +2698,11 @@
       if(e.key==='Escape')closePanels();
     });
     window.addEventListener('focus',()=>{if(ownerActive&&!dirty&&!isEditing)pullCloud();});
-    document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ownerActive&&!dirty&&!isEditing)pullCloud();});
+    document.addEventListener('visibilitychange',()=>{
+      if(document.hidden)flushEditorInput();
+      else if(ownerActive&&!dirty&&!isEditing)pullCloud();
+    });
+    window.addEventListener('pagehide',flushEditorInput);
     setInterval(()=>{if(ownerActive&&!document.hidden&&!isEditing){if(dirty)pushCloud();else pullCloud();}},12000);
     setInterval(()=>{if(current())updateSummary();updateCloudUI();},30000);
     checkSession();
